@@ -1,0 +1,412 @@
+<title>Tienda pita</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one product page — sticky header, gallery + buy box, flavors, how-to, FAQ; cart as a side drawer */
+:root{
+  --bg:#F6ECD3; --surface:#FFF8E8; --ink:#3A1418; --muted:#7A5A50; --line:#E5D3AE;
+  --wine:#6B1621; --wine-ink:#FFF8E8; --orange:#D9481E; --sage:#3F6B45; --chip:#F0E2C2;
+  --display:"Fraunces", Georgia, "Times New Roman", serif;
+  --body:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1E0F11; --surface:#2A1518; --ink:#F6ECD3; --muted:#C9AE9B; --line:#4A2A2E;
+  --wine:#E7C9A0; --wine-ink:#2A1518; --orange:#F0693D; --sage:#8FBF92; --chip:#3A1E22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1E0F11; --surface:#2A1518; --ink:#F6ECD3; --muted:#C9AE9B; --line:#4A2A2E;
+  --wine:#E7C9A0; --wine-ink:#2A1518; --orange:#F0693D; --sage:#8FBF92; --chip:#3A1E22; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+.price,.num{font-variant-numeric:tabular-nums}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:20px;padding-block:12px}
+.logo{display:block;width:76px;color:var(--wine)}
+.logo svg{display:block;width:100%;height:auto}
+nav.links{display:flex;gap:18px;margin-left:auto;font-weight:500;font-size:15px}
+nav.links a{text-decoration:none;color:var(--muted)}
+nav.links a:hover{color:var(--ink)}
+.cart-btn{display:flex;align-items:center;gap:8px;background:var(--wine);color:var(--wine-ink);border:0;border-radius:999px;padding:9px 16px;font-weight:600}
+.cart-btn .n{background:var(--orange);color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:13px}
+.strip{background:var(--wine);color:var(--wine-ink);font-size:14px;font-weight:500}
+.strip .wrap{padding-block:8px;display:flex;gap:24px;justify-content:center;flex-wrap:wrap;text-align:center}
+
+/* product */
+.product{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;padding-block:32px 48px}
+.product>*{min-width:0}
+.gallery{display:flex;flex-direction:column;gap:12px}
+.slides{display:flex;aspect-ratio:4/3.2;max-width:100%;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:18px;background:var(--surface);scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;height:100%;display:grid;place-items:center;min-width:0}
+.slide img{width:100%;height:100%;object-fit:contain;display:block}
+.slide.cover img{object-fit:cover}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.thumbs button{flex:0 0 72px;height:58px;border-radius:10px;border:2px solid transparent;padding:0;overflow:hidden;background:var(--surface)}
+.thumbs button[aria-current="true"]{border-color:var(--wine)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.gnav{display:flex;gap:8px;justify-content:flex-end}
+.gnav button{width:38px;height:38px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+
+.buy{display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);font-weight:700}
+.buy h1{font-size:clamp(34px,5vw,48px);color:var(--wine)}
+.buy h1 .dot{color:var(--orange)}
+.lede{color:var(--muted);max-width:52ch;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.facts li{background:var(--chip);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:500}
+
+fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+legend{font-weight:700;margin-bottom:10px;font-size:15px}
+.bundle{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}
+.bundle:has(input:checked){border-color:var(--wine);box-shadow:0 0 0 1px var(--wine)}
+.bundle input{accent-color:var(--wine);width:18px;height:18px;margin:0;grid-row:span 2}
+.bundle .t{font-weight:700}
+.bundle .sub{grid-column:2;font-size:14px;color:var(--muted)}
+.bundle .p{grid-row:span 2;text-align:right}
+.bundle .p b{display:block;font-size:18px}
+.bundle .p s{font-size:13px;color:var(--muted)}
+.badge{position:absolute;top:-11px;right:14px;background:var(--orange);color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 10px}
+.badge.alt{background:var(--sage)}
+.gift{grid-column:2/4;font-size:13px;font-weight:600;color:var(--sage)}
+
+.flavor-pick{display:flex;flex-wrap:wrap;gap:8px}
+.flavor-pick label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;background:var(--surface)}
+.flavor-pick input{accent-color:var(--wine);margin:0}
+.flavor-pick label:has(input:checked){border-color:var(--wine);font-weight:600}
+.sw{width:12px;height:12px;border-radius:999px;display:inline-block}
+
+.sub-toggle{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;background:var(--chip);border-radius:14px;padding:14px 16px;cursor:pointer}
+.sub-toggle input{accent-color:var(--wine);width:18px;height:18px;margin:3px 0 0}
+.sub-toggle b{display:block}
+.sub-toggle span{font-size:14px;color:var(--muted)}
+
+.cta{display:flex;flex-direction:column;gap:8px}
+.add{background:var(--wine);color:var(--wine-ink);border:0;border-radius:14px;padding:16px 20px;font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.add:hover{filter:brightness(1.08)}
+.small{font-size:13px;color:var(--muted)}
+
+.inbox{border-top:1px solid var(--line);padding-top:16px}
+.inbox h3{font-family:var(--body);font-size:15px;margin-bottom:8px}
+.inbox ul{margin:0;padding-left:18px;columns:2;column-gap:24px;font-size:14px}
+
+/* sections */
+section.band{padding-block:48px;border-top:1px solid var(--line)}
+section.band h2{font-size:clamp(28px,4vw,38px);color:var(--wine);margin-bottom:8px}
+section.band .intro{color:var(--muted);margin:0 0 24px;max-width:60ch}
+.flavors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.flavor{background:var(--surface);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.flavor img{border-radius:10px;aspect-ratio:60/70;object-fit:cover;width:100%}
+.flavor .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.flavor h3{font-family:var(--body);font-size:16px}
+.flavor button{border:1.5px solid var(--wine);background:transparent;color:var(--wine);border-radius:10px;padding:8px;font-weight:600;font-size:14px}
+.flavor button:hover{background:var(--wine);color:var(--wine-ink)}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;background:var(--surface);border-radius:16px;padding:20px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:999px;background:var(--orange);color:#fff;font-weight:700;margin-bottom:12px}
+.steps b{display:block;margin-bottom:4px}
+.steps p{margin:0;color:var(--muted);font-size:15px}
+.ritual{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;margin-top:28px}
+.ritual>*{min-width:0}
+.ritual img{border-radius:16px;width:100%}
+
+.faq details{border-bottom:1px solid var(--line);padding-block:14px}
+.faq summary{font-weight:600;cursor:pointer}
+.faq p{color:var(--muted);margin:8px 0 0;max-width:65ch}
+footer{padding-block:32px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(20,6,8,.45);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);z-index:21;display:flex;flex-direction:column;
+  padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) 16px;box-shadow:-12px 0 32px rgba(0,0,0,.2)}
+.drawer header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.drawer h2{font-size:26px;color:var(--wine)}
+.x{border:0;background:var(--chip);border-radius:999px;width:36px;height:36px;font-size:18px}
+.ship{background:var(--surface);border-radius:12px;padding:12px;font-size:14px}
+.bar{height:8px;background:var(--chip);border-radius:999px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sage);border-radius:999px;transition:width .3s}
+.items{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-block:14px}
+.item{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center}
+.item img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--surface)}
+.item .nm{font-weight:600;font-size:15px}
+.item .ds{font-size:13px;color:var(--muted)}
+.qty{display:flex;align-items:center;gap:6px;margin-top:4px}
+.qty button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--surface);line-height:1}
+.empty{color:var(--muted);text-align:center;padding:32px 8px}
+.upsell{background:var(--chip);border-radius:12px;padding:12px;display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;font-size:14px}
+.upsell img{width:48px;height:48px;border-radius:8px;object-fit:cover}
+.upsell button{border:0;background:var(--wine);color:var(--wine-ink);border-radius:8px;padding:8px 10px;font-weight:600;font-size:13px}
+.totals{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.totals .r{display:flex;justify-content:space-between}
+.totals .big{font-weight:700;font-size:19px}
+.checkout{margin-top:10px}
+.order{background:var(--surface);border-radius:12px;padding:12px;font-size:13px;white-space:pre-wrap;max-height:180px;overflow:auto;user-select:all}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:30;font-size:14px}
+
+@media (max-width:900px){
+  .product{grid-template-columns:1fr;gap:24px;padding-top:20px}
+  .flavors{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:1fr}
+  .ritual{grid-template-columns:1fr}
+  nav.links{display:none}
+  .cart-btn{margin-left:auto}
+}
+@media (max-width:420px){.inbox ul{columns:1}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="pita, inicio"><svg viewBox="37.8 9.0 239.7 130.1" role="img" aria-label="pita"><path d="M47.40 133.09 C45.80 132.82 44.40 131.48 43.99 129.80 C43.90 129.44 43.86 128.65 43.86 127.50 C43.87 126.54 43.90 114.55 43.93 100.85 C43.99 74.46 43.99 75.01 44.35 72.85 C44.48 72.08 44.66 70.93 44.74 70.30 C45.11 67.41 46.25 64.25 48.61 59.60 C50.83 55.19 55.21 50.45 59.81 47.48 C63.08 45.36 67.29 43.45 70.55 42.60 C73.23 41.90 79.54 41.36 81.80 41.63 C87.56 42.33 88.13 42.42 89.35 42.80 C89.90 42.97 90.93 43.27 91.64 43.46 C94.12 44.14 96.38 45.12 99.40 46.83 C102.77 48.74 103.94 49.63 106.81 52.50 C110.54 56.22 113.09 59.96 115.09 64.65 C115.76 66.23 115.90 66.71 116.20 68.55 C116.32 69.27 116.59 70.56 116.80 71.42 C117.61 74.69 117.77 78.76 117.25 82.82 C117.08 84.17 115.84 89.17 115.45 90.11 C114.96 91.27 112.84 95.56 112.26 96.54 C110.39 99.72 106.51 103.69 102.95 106.07 C99.73 108.22 94.59 110.37 91.35 110.91 C90.69 111.02 89.57 111.24 88.87 111.41 C86.90 111.86 86.02 111.93 82.93 111.87 C80.46 111.83 80.01 111.79 78.85 111.56 C78.14 111.42 76.85 111.19 76.00 111.05 C73.75 110.68 72.54 110.26 69.53 108.77 C68.27 108.15 67.71 108.07 67.20 108.42 C66.51 108.89 66.55 108.38 66.58 117.35 C66.63 128.21 66.58 128.61 65.16 130.30 C63.78 131.94 63.32 132.07 57.90 132.40 C56.11 132.50 53.57 132.70 52.25 132.84 C49.30 133.14 48.11 133.20 47.40 133.09Z M265.30 119.09 C264.72 119.05 261.96 118.97 259.15 118.91 C253.69 118.79 253.28 118.75 252.27 118.24 C251.14 117.66 250.72 117.18 250.10 115.70 C249.35 113.93 248.81 113.74 247.23 114.70 C244.95 116.10 242.19 117.33 240.47 117.71 C236.25 118.64 228.43 118.38 224.91 117.20 C224.27 116.98 223.23 116.67 222.61 116.49 C219.90 115.75 216.39 113.91 212.20 111.02 C209.38 109.08 205.37 104.87 203.05 101.40 C202.08 99.95 200.28 96.10 199.43 93.65 C199.12 92.73 198.04 87.35 197.90 85.95 C197.75 84.56 197.92 79.13 198.15 77.65 C198.78 73.61 199.33 71.14 199.92 69.60 C202.97 61.73 208.83 54.99 215.39 51.83 C218.34 50.40 221.05 49.45 223.00 49.15 C223.58 49.07 224.72 48.86 225.55 48.70 C228.69 48.09 231.96 48.04 234.43 48.56 C234.83 48.64 235.92 48.84 236.85 49.01 C239.91 49.54 242.91 50.72 246.00 52.61 C247.81 53.71 248.33 53.65 249.52 52.23 C251.08 50.36 251.50 50.28 259.00 50.59 C260.46 50.65 262.82 50.74 264.25 50.80 C267.22 50.92 267.93 51.01 268.63 51.36 C269.28 51.70 270.00 52.38 270.33 52.98 C270.88 54.00 270.90 54.18 270.90 61.25 C270.91 64.83 270.95 69.28 271.00 71.15 C271.24 80.37 271.48 98.50 271.53 110.95 C271.55 116.27 271.54 116.39 270.88 117.42 C269.90 118.96 268.70 119.32 265.30 119.09Z M182.25 116.64 C182.08 116.61 181.02 116.48 179.89 116.35 C178.75 116.21 177.40 115.99 176.89 115.85 C176.37 115.71 175.25 115.44 174.40 115.24 C171.49 114.58 166.95 112.50 164.80 110.85 C163.71 110.01 161.73 108.11 160.93 107.14 C158.03 103.63 156.61 101.11 155.23 97.05 C153.89 93.09 153.89 93.07 153.91 78.42 C153.92 66.89 153.92 66.89 153.68 66.42 C153.30 65.64 152.53 65.30 151.18 65.30 C149.06 65.30 147.54 64.48 147.01 63.05 C146.69 62.21 146.63 60.84 146.61 54.94 C146.59 48.34 146.66 47.74 147.48 46.87 C148.14 46.17 148.55 46.06 150.75 46.00 C154.19 45.91 154.10 46.10 154.10 39.11 C154.10 34.06 154.15 33.49 154.64 32.65 C155.50 31.19 157.96 29.96 161.07 29.45 C161.94 29.31 163.44 29.04 164.40 28.85 C168.52 28.06 172.18 27.82 173.55 28.27 C174.18 28.48 175.06 29.34 175.42 30.10 C175.90 31.12 175.91 31.31 175.79 37.02 C175.65 43.98 175.67 44.97 176.02 45.71 C176.37 46.47 177.06 46.98 178.05 47.20 C179.00 47.41 185.41 47.80 188.10 47.80 C192.93 47.81 193.90 48.12 194.80 49.91 C195.37 51.02 195.39 51.34 195.45 57.50 C195.50 63.63 195.49 63.91 194.94 65.06 C194.42 66.16 193.24 67.01 192.02 67.16 C191.49 67.22 187.36 67.12 181.00 66.89 C177.50 66.76 177.10 66.81 176.46 67.44 C175.78 68.13 175.80 67.71 175.80 77.99 C175.80 88.18 175.80 88.28 176.51 90.14 C177.23 92.08 179.15 93.98 181.29 94.89 C183.50 95.83 187.19 95.91 190.53 95.09 C194.25 94.17 194.97 94.98 197.35 102.75 C197.55 103.41 197.86 104.27 198.02 104.65 C198.93 106.75 200.01 109.58 200.10 110.10 C200.49 112.24 198.82 113.69 193.85 115.51 C191.57 116.34 189.62 116.60 185.40 116.65 C183.83 116.67 182.42 116.66 182.25 116.64Z M136.60 113.33 C136.30 113.31 134.93 113.21 133.55 113.09 C132.18 112.98 129.59 112.85 127.80 112.80 C123.11 112.68 122.26 112.39 121.35 110.59 C120.68 109.27 120.71 110.22 120.77 93.99 C120.85 74.14 120.85 69.61 120.80 63.60 C120.74 57.37 120.93 48.73 121.14 47.70 C121.58 45.62 122.55 44.95 125.15 44.95 C131.62 44.95 137.87 45.18 139.08 45.45 C140.75 45.84 142.13 47.03 142.56 48.47 C142.76 49.14 142.90 80.95 142.79 101.35 C142.73 111.79 142.80 111.11 141.72 112.19 C140.64 113.27 139.59 113.51 136.60 113.33Z M238.70 97.32 C241.29 96.69 242.39 96.15 244.36 94.54 C246.91 92.47 248.26 90.17 249.15 86.40 C250.34 81.31 247.20 74.69 242.02 71.35 C240.73 70.52 237.67 69.33 235.95 68.99 C234.90 68.78 231.96 68.81 230.98 69.03 C225.65 70.26 222.20 73.30 220.31 78.43 C219.62 80.32 219.52 84.15 220.10 86.48 C220.60 88.47 222.67 91.89 224.32 93.45 C227.07 96.07 231.74 97.86 235.60 97.77 C236.89 97.74 237.23 97.69 238.70 97.32Z M84.55 90.91 C86.71 90.38 88.74 89.49 90.24 88.42 C93.53 86.05 95.13 83.16 95.81 78.30 C96.45 73.74 94.49 69.02 90.60 65.76 C88.57 64.06 87.29 63.41 83.58 62.19 C81.14 61.40 77.33 61.89 73.97 63.43 C70.69 64.94 67.99 68.01 66.95 71.44 C65.90 74.93 65.91 76.69 67.00 81.07 C67.95 84.87 71.84 88.65 76.28 90.09 C79.65 91.19 82.34 91.45 84.55 90.91Z" fill="currentColor" fill-rule="evenodd"/><path d="M130.35 40.88 C126.49 40.44 121.84 36.93 119.99 33.05 C118.97 30.90 118.72 29.65 118.83 27.10 C119.07 21.50 123.66 16.12 128.95 15.25 C133.11 14.56 135.96 15.22 139.54 17.69 C141.71 19.19 142.28 19.77 143.48 21.76 C144.71 23.80 145.20 25.71 145.20 28.41 C145.20 31.40 144.56 33.53 142.93 35.98 C141.82 37.66 138.23 40.13 136.15 40.64 C134.80 40.97 132.13 41.09 130.35 40.88Z" fill="var(--orange)"/></svg></a>
+    <nav class="links" aria-label="Secciones">
+      <a href="#sabores">Recargas</a><a href="#como-se-usa">Cómo se usa</a><a href="#preguntas">Preguntas</a>
+    </nav>
+    <button class="cart-btn" id="openCart" type="button" aria-label="Abrir carrito">Carrito <span class="n num" id="cartCount">0</span></button>
+  </div>
+</header>
+<div class="strip"><div class="wrap"><span>Envío gratis desde <b class="num" id="freeShipLabel"></b></span><span>Sin humo · Sin nicotina · Sin vapor</span><span>@somospita_</span></div></div>
+
+<main>
+  <div class="wrap product">
+    <div class="gallery">
+      <div class="slides" id="slides" tabindex="0" aria-label="Fotos del kit">
+        <div class="slide cover"><img src="img/caja.jpg" alt="Caja pita por fuera y por dentro, con el dispositivo de nogal"></div>
+        <div class="slide"><img src="img/kit.jpg" alt="Todo lo que trae el kit pita"></div>
+        <div class="slide"><img src="img/dispositivo.jpg" alt="Dispositivo pita: boquilla negra y cuerpo de nogal con el logo grabado"></div>
+        <div class="slide cover"><img src="img/mano.jpg" alt="El dispositivo de boquilla negra y nogal en la mano"></div>
+        <div class="slide"><img src="img/carta.jpg" alt="Carta de bienvenida y sobre"></div>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="gnav"><button type="button" id="prev" aria-label="Foto anterior">←</button><button type="button" id="next" aria-label="Foto siguiente">→</button></div>
+    </div>
+
+    <div class="buy">
+      <span class="eyebrow">Inhalador de madera con sabor</span>
+      <h1>Tu ratito tiene gusto<span class="dot">.</span></h1>
+      <p class="lede">Un inhalador de nogal con boquilla negra y recargas de aire con sabor. El gesto de siempre, en una pausa propia.</p>
+      <ul class="facts"><li>Sin humo</li><li>Sin nicotina</li><li>Sin vapor</li><li>Sin batería</li><li>Reutilizable</li></ul>
+
+      <form id="buyForm">
+        <fieldset id="bundles">
+          <legend>Elegí tu kit</legend>
+        </fieldset>
+      </form>
+
+      <div>
+        <div style="font-weight:700;font-size:15px;margin-bottom:10px">Sabor de las recargas extra</div>
+        <div class="flavor-pick" id="flavorPick" role="radiogroup" aria-label="Sabor de las recargas extra"></div>
+      </div>
+
+      <label class="sub-toggle" for="subscribe">
+        <input type="checkbox" id="subscribe">
+        <div><b>Sumá recargas todos los meses (<span class="num" id="subPctLabel"></span> off)</b>
+        <span>Te mandamos un pack de 5 recargas por mes. Lo pausás o cancelás cuando quieras.</span></div>
+      </label>
+
+      <div class="cta">
+        <button class="add" id="addBtn" type="button"><span>Agregar al carrito</span><span class="price" id="addPrice"></span></button>
+        <span class="small">Pagás con Mercado Pago o transferencia. Envíos a todo el país.</span>
+      </div>
+
+      <div class="inbox">
+        <h3>Qué trae la caja</h3>
+        <ul>
+          <li>Dispositivo de nogal con boquilla negra</li>
+          <li>5 recargas: Menta, Limón, Café, Frutos Rojos y Arándano</li>
+          <li>Pinza para cambiar el core</li>
+          <li>Paño de limpieza</li>
+          <li>Cepillo limpiador</li>
+          <li>Carta de bienvenida con tu plan de 30 días</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <section class="band" id="sabores">
+    <div class="wrap">
+      <h2>Recargas pita</h2>
+      <p class="intro">Cada pack trae 5 cores del mismo sabor. Cambiá de sabor según el momento del día.</p>
+      <div class="flavors" id="flavorGrid"></div>
+    </div>
+  </section>
+
+  <section class="band" id="como-se-usa">
+    <div class="wrap">
+      <h2>Cómo se usa</h2>
+      <p class="intro">Tres pasos, sin cargadores ni cables.</p>
+      <ol class="steps">
+        <li><b>Abrí una recarga</b><p>Sacá un core del sobre con la pinza.</p></li>
+        <li><b>Colocalo en tu pita</b><p>Desenroscá la boquilla, poné el core y cerrá.</p></li>
+        <li><b>Pitá suave</b><p>Aire con sabor, sin humo. Cambiá el core cuando sientas menos sabor.</p></li>
+      </ol>
+      <div class="ritual">
+        <img src="img/kit.jpg" alt="Kit pita completo con la caja abierta, recargas, paño, pinza, cepillo y carta">
+        <div>
+          <h3 style="font-size:28px;color:var(--wine);margin-bottom:10px">Un regalo que se abre como un ritual</h3>
+          <p class="lede">Caja rígida tipo libro con cierre magnético, el dispositivo en espuma negra y una carta de bienvenida con un plan de 30 días para ir cambiando tus ratitos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band faq" id="preguntas">
+    <div class="wrap">
+      <h2>Preguntas frecuentes</h2>
+      <details><summary>¿Tiene nicotina o tabaco?</summary><p>No. pita es aire con sabor: no tiene nicotina, tabaco, humo, vapor ni batería.</p></details>
+      <details><summary>¿Cuánto dura una recarga?</summary><p id="faqDuration"></p></details>
+      <details><summary>¿Es un vapeador?</summary><p>No. No calienta nada ni produce vapor. El aire pasa por un core de algodón con sabor.</p></details>
+      <details><summary>¿Cuánto tarda el envío?</summary><p id="faqShipping"></p></details>
+      <details><summary>¿Sirve para dejar de fumar?</summary><p>pita no es un medicamento ni un tratamiento. Si querés ayuda para dejar de fumar, consultá a tu médico o llamá gratis a la Línea Nacional para Dejar de Fumar: 0800-999-3040.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>pita · Tu ratito tiene gusto.</span><span>Instagram @somospita_</span></div></footer>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Carrito" role="dialog" aria-modal="true">
+  <header><h2>Tu carrito</h2><button class="x" type="button" id="closeCart" aria-label="Cerrar carrito">×</button></header>
+  <div class="ship" id="ship"></div>
+  <div class="items" id="items"></div>
+  <div class="upsell" id="upsell"></div>
+  <div class="totals" id="totals"></div>
+  <div class="checkout" id="checkout"></div>
+</aside>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ===== Store settings: edit prices, texts and WhatsApp here ===== */
+const STORE = {
+  currency: "ARS",
+  whatsapp: "",               // e.g. "5491100000000" (country + area + number, digits only)
+  freeShippingFrom: 60000,
+  shippingCost: 6500,
+  subscriptionDiscount: 0.15,
+  refillPackPrice: 9900,      // pack of 5 cores, one flavor
+  refillDuration: "Depende de cuánto lo uses. Cambiá el core cuando sientas que baja el sabor.",
+  shippingText: "Despachamos en 24–48 h hábiles. CABA y GBA llega en 1–3 días; el resto del país en 3–7 días.",
+  bundles: [
+    { id:"kit",   name:"Kit pita",               refills:5,  price:39900, desc:"Dispositivo + 5 recargas + accesorios" },
+    { id:"kit10", name:"Kit pita + 10 recargas", refills:15, price:54900, desc:"El kit + 2 packs de recargas", badge:"Más elegido", gift:"De regalo: paño de limpieza extra" },
+    { id:"kit20", name:"Kit pita + 20 recargas", refills:25, price:69900, desc:"El kit + 4 packs de recargas", badge:"Mejor precio", alt:true, gift:"De regalo: envío gratis" }
+  ],
+  flavors: [
+    { id:"menta", name:"Menta", color:"#7FA073", img:"img/recarga-menta.jpg" },
+    { id:"limon", name:"Limón", color:"#F0C341", img:"img/recarga-limon.jpg" },
+    { id:"cafe", name:"Café", color:"#5B3A2A", img:"img/recarga-cafe.jpg" },
+    { id:"frutos-rojos", name:"Frutos Rojos", color:"#C8324F", img:"img/recarga-frutos-rojos.jpg" },
+    { id:"arandano", name:"Arándano", color:"#5468A8", img:"img/recarga-arandano.jpg" }
+  ]
+};
+/* ================================================================ */
+
+const fmt = n => new Intl.NumberFormat("es-AR",{style:"currency",currency:STORE.currency,maximumFractionDigits:0}).format(n);
+const $ = id => document.getElementById(id);
+let cart = []; let flavor = "menta";
+try { const s = JSON.parse(localStorage.getItem("pita-cart")||"[]"); if (Array.isArray(s)) cart = s; } catch(e){}
+const save = () => { try { localStorage.setItem("pita-cart", JSON.stringify(cart)); } catch(e){} };
+
+$("freeShipLabel").textContent = fmt(STORE.freeShippingFrom);
+$("subPctLabel").textContent = Math.round(STORE.subscriptionDiscount*100)+"%";
+$("faqDuration").textContent = STORE.refillDuration;
+$("faqShipping").textContent = STORE.shippingText;
+
+/* bundles */
+const base = STORE.bundles[0];
+STORE.bundles.forEach((b,i)=>{
+  const full = base.price + ((b.refills-base.refills)/5)*STORE.refillPackPrice;
+  const save$ = full - b.price;
+  const per = b.price / b.refills;
+  const l = document.createElement("label"); l.className="bundle"; l.htmlFor="b-"+b.id;
+  l.innerHTML = (b.badge?`<span class="badge${b.alt?' alt':''}">${b.badge}</span>`:"")+
+    `<input type="radio" name="bundle" id="b-${b.id}" value="${b.id}" ${i===1?"checked":""}>`+
+    `<span class="t">${b.name}</span>`+
+    `<span class="p price"><b>${fmt(b.price)}</b>${save$>0?`<s>${fmt(full)}</s>`:""}</span>`+
+    `<span class="sub">${b.desc} · <span class="num">${fmt(per)}</span> por recarga${save$>0?` · ahorrás <span class="num">${fmt(save$)}</span>`:""}</span>`+
+    (b.gift?`<span class="gift">${b.gift}</span>`:"");
+  $("bundles").appendChild(l);
+});
+/* flavor pick + grid */
+STORE.flavors.forEach((f,i)=>{
+  const l=document.createElement("label"); l.htmlFor="f-"+f.id;
+  l.innerHTML=`<input type="radio" name="flavor" id="f-${f.id}" value="${f.id}" ${i===0?"checked":""}><span class="sw" style="background:${f.color}"></span>${f.name}`;
+  $("flavorPick").appendChild(l);
+  const c=document.createElement("article"); c.className="flavor";
+  c.innerHTML=`<img src="${f.img}" alt="Recarga pita ${f.name}" loading="lazy"><div class="row"><h3>${f.name}</h3><span class="price small">${fmt(STORE.refillPackPrice)}</span></div><button type="button" data-refill="${f.id}">Agregar pack x5</button>`;
+  $("flavorGrid").appendChild(c);
+});
+document.addEventListener("change",e=>{ if(e.target.name==="flavor") flavor=e.target.value; if(e.target.name==="bundle"||e.target.id==="subscribe") updateAdd(); });
+const selBundle = () => STORE.bundles.find(b=>b.id===(document.querySelector('input[name=bundle]:checked')||{}).value) || base;
+function updateAdd(){ const b=selBundle(); const sub=$("subscribe").checked; $("addPrice").textContent = fmt(b.price) + (sub?` + ${fmt(Math.round(STORE.refillPackPrice*(1-STORE.subscriptionDiscount)))}/mes`:""); }
+updateAdd();
+
+/* cart */
+function addItem(key,item){ const ex=cart.find(c=>c.key===key); if(ex) ex.qty++; else cart.push({...item,key,qty:1}); save(); render(); }
+$("addBtn").addEventListener("click",()=>{
+  const b=selBundle(); const f=STORE.flavors.find(x=>x.id===flavor);
+  const extra=b.refills>5?` · extras: ${f.name}`:"";
+  addItem(b.id+(b.refills>5?"-"+f.id:""),{name:b.name,desc:b.desc+extra,price:b.price,img:"img/caja.jpg"});
+  if($("subscribe").checked) addItem("sub-"+f.id,{name:"Suscripción de recargas",desc:`Pack x5 ${f.name} cada mes`,price:Math.round(STORE.refillPackPrice*(1-STORE.subscriptionDiscount)),img:f.img,monthly:true});
+  openCart(); toast("Agregado al carrito");
+});
+$("flavorGrid").addEventListener("click",e=>{ const id=e.target.dataset&&e.target.dataset.refill; if(!id) return; const f=STORE.flavors.find(x=>x.id===id);
+  addItem("pack-"+id,{name:"Recargas "+f.name,desc:"Pack de 5 cores",price:STORE.refillPackPrice,img:f.img}); toast("Recargas "+f.name+" agregadas"); });
+
+function totals(){ const sub=cart.reduce((s,c)=>s+c.price*c.qty,0); const hasBig=cart.some(c=>c.key.startsWith("kit20"));
+  const ship = cart.length===0?0:(sub>=STORE.freeShippingFrom||hasBig?0:STORE.shippingCost); return {sub,ship,total:sub+ship}; }
+function render(){
+  const n=cart.reduce((s,c)=>s+c.qty,0); $("cartCount").textContent=n;
+  const t=totals(); const left=Math.max(0,STORE.freeShippingFrom-t.sub);
+  $("ship").innerHTML = (t.ship===0&&cart.length? "Tenés <b>envío gratis</b>." : `Te faltan <b class="num">${fmt(left)}</b> para el envío gratis.`)+
+    `<div class="bar"><i style="width:${Math.min(100,t.sub/STORE.freeShippingFrom*100)}%"></i></div>`;
+  $("items").innerHTML = cart.length? cart.map((c,i)=>`<div class="item"><img src="${c.img}" alt=""><div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div>
+    <div class="qty"><button type="button" data-dec="${i}" aria-label="Quitar uno">−</button><span class="num">${c.qty}</span><button type="button" data-inc="${i}" aria-label="Sumar uno">+</button></div></div>
+    <div class="price">${fmt(c.price*c.qty)}${c.monthly?'<div class="small">por mes</div>':''}</div></div>`).join("")
+    : `<div class="empty">Tu carrito está vacío. Elegí tu kit para empezar.</div>`;
+  const missing = STORE.flavors.find(f=>!cart.some(c=>c.key==="pack-"+f.id));
+  $("upsell").hidden = !cart.length || !missing;
+  if(missing) $("upsell").innerHTML=`<img src="${missing.img}" alt=""><div><b>Sumá recargas ${missing.name}</b><div class="small">Pack x5 · ${fmt(STORE.refillPackPrice)}</div></div><button type="button" data-refill="${missing.id}">Agregar</button>`;
+  $("totals").innerHTML = cart.length? `<div class="r"><span>Subtotal</span><span class="num">${fmt(t.sub)}</span></div><div class="r"><span>Envío</span><span class="num">${t.ship?fmt(t.ship):"Gratis"}</span></div><div class="r big"><span>Total</span><span class="num">${fmt(t.total)}</span></div>`:"";
+  $("checkout").innerHTML = cart.length? `<button class="add" type="button" id="goCheckout" style="width:100%"><span>Finalizar compra</span><span class="price">${fmt(t.total)}</span></button>`:"";
+}
+$("items").addEventListener("click",e=>{ const d=e.target.dataset; if(d.inc!==undefined){cart[+d.inc].qty++;} else if(d.dec!==undefined){ const c=cart[+d.dec]; c.qty--; if(c.qty<=0) cart.splice(+d.dec,1);} else return; save(); render(); });
+$("upsell").addEventListener("click",e=>{ const id=e.target.dataset.refill; if(!id) return; const f=STORE.flavors.find(x=>x.id===id); addItem("pack-"+id,{name:"Recargas "+f.name,desc:"Pack de 5 cores",price:STORE.refillPackPrice,img:f.img}); });
+function orderText(){ const t=totals(); return "Hola pita! Quiero hacer este pedido:\n"+cart.map(c=>`• ${c.qty} x ${c.name} (${c.desc}) — ${fmt(c.price*c.qty)}${c.monthly?" por mes":""}`).join("\n")+`\nEnvío: ${t.ship?fmt(t.ship):"gratis"}\nTotal: ${fmt(t.total)}`; }
+$("checkout").addEventListener("click",e=>{
+  if(e.target.closest("#goCheckout")){
+    const txt=orderText();
+    const href = STORE.whatsapp? `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(txt)}` : "";
+    $("checkout").innerHTML = `<p class="small" style="margin:0 0 8px">Copiá tu pedido y mandalo por WhatsApp o Instagram (@somospita_). Te respondemos con el link de pago de Mercado Pago.</p>
+      <div class="order" id="orderTxt">${txt.replace(/</g,"&lt;")}</div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="add" type="button" id="copyOrder" style="flex:1"><span>Copiar pedido</span></button>
+      ${href?`<a class="add" style="flex:1;text-decoration:none;justify-content:center" href="${href}" target="_blank" rel="noopener">Abrir WhatsApp</a>`:""}</div>`;
+  }
+  if(e.target.closest("#copyOrder")){ const txt=orderText();
+    (navigator.clipboard? navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Pedido copiado")).catch(()=>{ const r=document.createRange(); r.selectNodeContents($("orderTxt")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast("Seleccionado: copialo con Ctrl+C"); }); }
+});
+function openCart(){ $("drawer").hidden=false; $("scrim").hidden=false; render(); $("closeCart").focus(); }
+function closeCart(){ $("drawer").hidden=true; $("scrim").hidden=true; $("openCart").focus(); }
+$("openCart").addEventListener("click",openCart); $("closeCart").addEventListener("click",closeCart); $("scrim").addEventListener("click",closeCart);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("drawer").hidden) closeCart(); });
+let tt; function toast(m){ const el=$("toast"); el.textContent=m; el.hidden=false; clearTimeout(tt); tt=setTimeout(()=>el.hidden=true,1800); }
+
+/* gallery */
+const slides=$("slides"), imgs=[...slides.querySelectorAll("img")];
+imgs.forEach((im,i)=>{ const b=document.createElement("button"); b.type="button"; b.setAttribute("aria-label","Ver foto "+(i+1)); b.innerHTML=`<img src="${im.getAttribute("src")}" alt="">`; b.onclick=()=>go(i); $("thumbs").appendChild(b); });
+let cur=0; const go=i=>{ cur=(i+imgs.length)%imgs.length; slides.children[cur].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"}); mark(); };
+const mark=()=>[...$("thumbs").children].forEach((b,i)=>b.setAttribute("aria-current",i===cur));
+slides.addEventListener("scroll",()=>{ const i=Math.round(slides.scrollLeft/slides.clientWidth); if(i!==cur){cur=i;mark();} },{passive:true});
+$("prev").onclick=()=>go(cur-1); $("next").onclick=()=>go(cur+1);
+slides.addEventListener("keydown",e=>{ if(e.key==="ArrowLeft") go(cur-1); if(e.key==="ArrowRight") go(cur+1); });
+mark(); render();
+</script>
